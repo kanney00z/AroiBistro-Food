@@ -1,5 +1,4 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { memo } from 'react';
 import {
   ShoppingBag,
   UtensilsCrossed,
@@ -21,7 +20,7 @@ interface NavbarProps {
   setSearchQuery: (query: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ searchQuery, setSearchQuery }) => {
+export const Navbar: React.FC<NavbarProps> = memo(({ searchQuery, setSearchQuery }) => {
   const {
     settings,
     storeStatus,
@@ -46,7 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, setSearchQuery }) =
   ];
 
   return (
-    <header id="customer-navbar" className="sticky top-0 z-40 w-full bg-[#0A0A0B]/95 backdrop-blur-xl border-b border-white/10 transition-all">
+    <header id="customer-navbar" className="sticky top-0 z-40 w-full bg-[#0A0A0B]/98 gpu-sticky border-b border-white/10">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
           
@@ -67,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, setSearchQuery }) =
                 </span>
                 {storeStatus.isOpen ? (
                   <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     <span>เปิด</span>
                   </span>
                 ) : (
@@ -93,19 +92,12 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, setSearchQuery }) =
                   key={mode.type}
                   id={`dining-mode-${mode.type}`}
                   onClick={() => setOrderType(mode.type)}
-                  className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
+                  className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors duration-150 cursor-pointer ${
                     isActive
-                      ? 'text-white font-extrabold'
+                      ? 'bg-[#FF5C00] text-white font-extrabold shadow-md shadow-[#FF5C00]/30'
                       : 'text-stone-400 hover:text-white hover:bg-white/5'
                   }`}
                 >
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-dining-pill"
-                      className="absolute inset-0 bg-[#FF5C00] rounded-xl shadow-md shadow-[#FF5C00]/30"
-                      transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                    />
-                  )}
                   <span className="relative z-10 flex items-center gap-1.5">
                     <Icon className="w-4 h-4" />
                     {mode.label}
@@ -157,7 +149,7 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, setSearchQuery }) =
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF5C00]/15 hover:bg-[#FF5C00]/25 border border-[#FF5C00]/40 text-xs text-[#FF7729] font-bold transition-all cursor-pointer shadow-sm max-w-[220px]"
                 title="คลิกเพื่อปักหมุดตำแหน่งจัดส่งบนแผนที่ GPS"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#FF5C00] animate-bounce shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-[#FF5C00] shrink-0" />
                 <span className="truncate">{deliveryLocation?.address || '📍 ปักหมุดที่อยู่ส่ง'}</span>
               </button>
             </div>
@@ -168,23 +160,20 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, setSearchQuery }) =
             
             {/* Live Order Tracker Trigger (If active order) */}
             {activeCustomerOrder && activeCustomerOrder.orderStatus !== 'completed' && activeCustomerOrder.orderStatus !== 'cancelled' && (
-              <motion.button
+              <button
+                type="button"
                 id="btn-nav-order-tracker"
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
                 onClick={() => setIsOrderTrackerOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/60 transition-all text-xs font-bold cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/60 hover:scale-[1.02] active:scale-[0.98] transition-all text-xs font-bold cursor-pointer"
                 title="คลิกเพื่อติดตามสถานะออเดอร์"
               >
-                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
+                <div className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
                 <Clock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span className="hidden lg:inline">ติดตามออเดอร์</span>
                 <span className="font-mono font-bold text-white text-[11px] sm:text-xs">
                   #{activeCustomerOrder.orderNumber.replace('ORD-', '')}
                 </span>
-              </motion.button>
+              </button>
             )}
 
             {/* Switch to Admin Backoffice (Protected by PIN) */}
@@ -200,27 +189,23 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, setSearchQuery }) =
             </button>
 
             {/* Cart Drawer Trigger Button */}
-            <motion.button
+            <button
+              type="button"
               id="btn-open-cart-drawer"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
               onClick={() => setIsCartDrawerOpen(true)}
-              className="relative flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#FF5C00] hover:bg-[#FF7729] text-white font-bold shadow-lg shadow-[#FF5C00]/25 cursor-pointer transition-all shrink-0"
+              className="relative flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#FF5C00] hover:bg-[#FF7729] hover:scale-105 active:scale-95 text-white font-bold shadow-lg shadow-[#FF5C00]/25 cursor-pointer transition-transform shrink-0"
               aria-label="ดูตะกร้าสินค้า"
             >
               <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
               {cartItemCount > 0 && (
-                <motion.span
+                <span
                   id="cart-item-badge"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  key={cartItemCount}
                   className="absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 flex items-center justify-center min-w-[18px] h-4.5 sm:min-w-[20px] sm:h-5 px-1 rounded-full bg-white text-[#0A0A0B] border-2 border-[#0A0A0B] text-[10px] sm:text-[11px] font-black shadow-sm font-mono"
                 >
                   {cartItemCount}
-                </motion.span>
+                </span>
               )}
-            </motion.button>
+            </button>
           </div>
         </div>
 
@@ -281,4 +266,6 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, setSearchQuery }) =
       </div>
     </header>
   );
-};
+});
+
+Navbar.displayName = 'Navbar';

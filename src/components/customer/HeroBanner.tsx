@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import {
   Sparkles,
   Tag,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useRestaurant } from '../../context/RestaurantContext';
 import { DEFAULT_HERO_BANNER } from '../../data/mockData';
+import { getOptimizedImageUrl } from '../../utils/imageOptimizer';
 
 interface HeroBannerProps {
   searchQuery: string;
@@ -53,13 +53,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   return (
     <div id="customer-hero-section" className="relative overflow-hidden pt-6 pb-4">
-      {/* Background Decorative Glow */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute top-10 right-1/4 w-96 h-96 bg-orange-600/10 rounded-full blur-3xl pointer-events-none -z-10" />
+      {/* Lightweight Radial Background Glow (Zero GPU blur filter cost) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none -z-10 bg-[radial-gradient(circle_at_25%_15%,rgba(245,158,11,0.08),transparent_45%),radial-gradient(circle_at_75%_20%,rgba(234,88,12,0.08),transparent_45%)]"
+      />
 
       {/* Store Closed / Holiday Notice Alert Banner */}
       {!storeStatus.isOpen && (
-        <div className="mb-6 p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-rose-950/70 border border-rose-500/60 shadow-xl flex items-start gap-3 sm:gap-4 backdrop-blur-md max-w-full overflow-hidden">
+        <div className="mb-6 p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-rose-950/85 border border-rose-500/60 shadow-xl flex items-start gap-3 sm:gap-4 max-w-full overflow-hidden">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0 mt-0.5">
             <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
@@ -86,8 +88,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       {/* Main Promo Banner Card */}
       <div className="relative rounded-2xl sm:rounded-3xl bg-[#111112] border border-white/10 p-3.5 sm:p-6 md:p-8 lg:p-10 shadow-2xl overflow-hidden mb-6 sm:mb-8 group">
         
-        {/* Subtle Background Accent Glow */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#FF5C00]/10 rounded-full blur-3xl pointer-events-none -z-10" />
+        {/* Lightweight Subtle Background Accent */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none -z-10 bg-[radial-gradient(circle_at_90%_10%,rgba(255,92,0,0.12),transparent_45%)]"
+        />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
           
@@ -130,7 +135,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 ) : (
                   <div className="w-full inline-flex flex-col sm:flex-row sm:items-center gap-2 p-3 sm:px-4 sm:py-3 rounded-2xl bg-[#FF5C00]/15 border border-[#FF5C00]/40 text-xs text-stone-200 shadow-md">
                     <div className="flex items-center gap-2 text-[#FF5C00] font-bold">
-                      <QrCode className="w-4 h-4 animate-bounce shrink-0" />
+                      <QrCode className="w-4 h-4 shrink-0" />
                       <span>สแกน QR ประจำโต๊ะของคุณ</span>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -242,17 +247,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
           {/* Right Column: Hero Food Visual Banner */}
           <div className="lg:col-span-5 relative mt-2 lg:mt-0">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group"
-            >
+            <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
               <img
-                src={hero.cardImageUrl || DEFAULT_HERO_BANNER.cardImageUrl}
+                src={getOptimizedImageUrl(hero.cardImageUrl || DEFAULT_HERO_BANNER.cardImageUrl, 760, 80)}
                 alt={hero.cardTitle || 'Signature Dish'}
-                className="w-full h-52 sm:h-64 md:h-72 object-cover group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-52 sm:h-64 md:h-72 object-cover group-hover:scale-105 transition-transform duration-500"
                 referrerPolicy="no-referrer"
+                fetchPriority="high"
+                decoding="async"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-[#0A0A0B]/30 to-transparent" />
               
@@ -272,7 +274,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   {hero.cardRating?.startsWith('★') ? hero.cardRating : `★ ${hero.cardRating || '4.9'}`}
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

@@ -338,7 +338,7 @@ export const TableManagerView: React.FC = () => {
               <div
                 key={table.id}
                 id={`table-card-${table.id}`}
-                className={`p-5 rounded-3xl border ${cfg.border} ${cfg.bg} backdrop-blur-md flex flex-col justify-between shadow-xl space-y-4 transition-all hover:border-white/20`}
+                className={`p-5 rounded-3xl border ${cfg.border} ${cfg.bg} flex flex-col justify-between shadow-xl space-y-4 transition-colors hover:border-white/20`}
               >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-2">

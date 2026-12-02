@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
 
 /* Dark mode map tile styling and Leaflet controls */
 .leaflet-dark-tiles {
@@ -49,6 +48,10 @@
     --text-muted: #666672;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: var(--bg-main);
     color: #E0E0E0;
@@ -56,6 +59,17 @@
     overflow-x: hidden;
     max-width: 100vw;
   }
+}
+
+/* GPU-accelerated sticky surfaces & content-visibility for smooth 60fps scrolling */
+.gpu-sticky {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.menu-card-optimized {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 380px;
 }
 
 /* Bold Typography Utility Classes */

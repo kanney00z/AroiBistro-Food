@@ -305,10 +305,25 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [storeStatus, setStoreStatus] = useState<StoreStatusInfo>(() => getStoreStatus(settings));
 
   useEffect(() => {
-    setStoreStatus(getStoreStatus(settings));
-    const interval = setInterval(() => {
-      setStoreStatus(getStoreStatus(settings));
-    }, 15000);
+    const syncStatus = () => {
+      const next = getStoreStatus(settings);
+      setStoreStatus((prev) => {
+        if (
+          prev.isOpen === next.isOpen &&
+          prev.status === next.status &&
+          prev.statusText === next.statusText &&
+          prev.statusDetail === next.statusDetail &&
+          prev.nextOpenText === next.nextOpenText &&
+          prev.todayDayName === next.todayDayName &&
+          prev.currentTimeStr === next.currentTimeStr
+        ) {
+          return prev;
+        }
+        return next;
+      });
+    };
+    syncStatus();
+    const interval = setInterval(syncStatus, 15000);
     return () => clearInterval(interval);
   }, [settings]);
 

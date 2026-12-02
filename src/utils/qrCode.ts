@@ -7,8 +7,11 @@ export interface QrOptions {
   lightColor?: string;
 }
 
+const qrCache = new Map<string, string>();
+const MAX_QR_CACHE = 80;
+
 /**
- * Generates a PNG Data URL string for the given text/URL
+ * Generates a PNG Data URL string for the given text/URL (cached in memory)
  */
 export async function generateQrDataUrl(
   text: string,
@@ -21,6 +24,10 @@ export async function generateQrDataUrl(
     lightColor = '#ffffff',
   } = options;
 
+  const cacheKey = `${text}|${width}|${margin}|${darkColor}|${lightColor}`;
+  const cached = qrCache.get(cacheKey);
+  if (cached) return cached;
+
   try {
     const dataUrl = await QRCode.toDataURL(text, {
       width,
@@ -31,6 +38,11 @@ export async function generateQrDataUrl(
       },
       errorCorrectionLevel: 'H',
     });
+    if (qrCache.size >= MAX_QR_CACHE) {
+      const firstKey = qrCache.keys().next().value;
+      if (firstKey !== undefined) qrCache.delete(firstKey);
+    }
+    qrCache.set(cacheKey, dataUrl);
     return dataUrl;
   } catch (err) {
     console.error('Failed to generate QR Code:', err);

@@ -126,11 +126,18 @@ class RealtimeSyncManager {
       });
     }
 
-    // 3. Start high-frequency background sync reconciliation loop (every 3 seconds)
+    // 3. Adaptive background sync reconciliation loop (avoids hammering when hidden or WebSocket connected)
     if (typeof window !== 'undefined') {
+      let tickCount = 0;
       this.autoSyncInterval = setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        tickCount += 1;
+        // When WebSocket is connected, reconcile only every 30s (3 ticks); otherwise every 10s
+        if (this.connectionStatus === 'connected' && tickCount % 3 !== 0) {
+          return;
+        }
         this.syncLatestSilently();
-      }, 3000);
+      }, 10000);
     }
   }
 
@@ -146,6 +153,7 @@ class RealtimeSyncManager {
    * Silent background sync to ensure 100% data freshness across all devices without page reload
    */
   public async syncLatestSilently(): Promise<void> {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
     const supabase = getSupabase();
     if (!supabase || this.isSilentSyncing) return;
 

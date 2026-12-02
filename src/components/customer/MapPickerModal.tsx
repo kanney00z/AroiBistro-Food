@@ -19,6 +19,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { useRestaurant } from '../../context/RestaurantContext';
 import { DeliveryLocation } from '../../types';
 
@@ -556,13 +557,13 @@ export const MapPickerModal: React.FC = () => {
               <div ref={mapContainerRef} className="w-full h-full" />
               
               {/* Map Overlay Badge */}
-              <div className="absolute top-3 left-3 z-[1000] bg-[#0A0A0B]/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 text-[11px] text-stone-300 font-bold flex items-center gap-2 shadow-lg">
-                <span className="w-2 h-2 rounded-full bg-[#FF5C00] animate-pulse" />
+              <div className="absolute top-3 left-3 z-[1000] bg-[#0A0A0B]/92 px-3 py-1.5 rounded-xl border border-white/15 text-[11px] text-stone-300 font-bold flex items-center gap-2 shadow-lg">
+                <span className="w-2 h-2 rounded-full bg-[#FF5C00]" />
                 <span>แตะหรือลากหมุดบนแผนที่ได้อิสระ</span>
               </div>
 
               {/* Coordinates Badge */}
-              <div className="absolute bottom-3 right-3 z-[1000] bg-[#0A0A0B]/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/15 text-[10px] font-mono text-stone-400 shadow-md">
+              <div className="absolute bottom-3 right-3 z-[1000] bg-[#0A0A0B]/92 px-2.5 py-1 rounded-lg border border-white/15 text-[10px] font-mono text-stone-400 shadow-md">
                 {selectedLat.toFixed(5)}, {selectedLng.toFixed(5)}
               </div>
             </div>

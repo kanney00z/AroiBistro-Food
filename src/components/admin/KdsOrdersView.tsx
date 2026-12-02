@@ -91,10 +91,10 @@ export const KdsOrdersView: React.FC = () => {
       <motion.div
         key={order.id}
         id={`kds-card-${order.id}`}
-        layout
-        initial={{ opacity: 0, scale: 0.95 }}
+        initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
+        exit={{ opacity: 0, scale: 0.97 }}
+        transition={{ duration: 0.15 }}
         className={`p-4 rounded-2xl bg-[#161618] border flex flex-col justify-between shadow-xl transition-all ${
           order.orderStatus === 'pending'
             ? 'border-[#FF5C00]/80 shadow-[#FF5C00]/10'

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { MenuItem, SelectedOption } from '../../types';
 import { useRestaurant } from '../../context/RestaurantContext';
+import { getOptimizedImageUrl } from '../../utils/imageOptimizer';
 
 const COMMON_EXCLUSIONS = [
   { id: 'coriander', label: 'ไม่ใส่ผักชี 🌿' },
@@ -196,7 +197,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({ dish, onClose 
           <button
             id="btn-close-dish-modal"
             onClick={onClose}
-            className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-[#0A0A0B]/80 backdrop-blur-md border border-white/10 text-stone-300 hover:text-white flex items-center justify-center transition-all cursor-pointer hover:scale-110"
+            className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-[#0A0A0B]/90 border border-white/10 text-stone-300 hover:text-white flex items-center justify-center transition-transform cursor-pointer hover:scale-110"
           >
             <X className="w-5 h-5" />
           </button>
@@ -206,10 +207,11 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({ dish, onClose 
             {/* Dish Hero Image */}
             <div className="relative h-64 sm:h-72 w-full bg-[#0A0A0B]">
               <img
-                src={dish.image}
+                src={getOptimizedImageUrl(dish.image, 760, 80)}
                 alt={dish.name}
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
+                decoding="async"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#111112] via-[#111112]/30 to-transparent" />
 
@@ -233,7 +235,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({ dish, onClose 
                   <p className="text-stone-300 text-xs uppercase font-bold tracking-wider">{dish.nameEn}</p>
                 </div>
 
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A0A0B]/80 backdrop-blur-md border border-white/10 text-white font-mono font-bold text-sm">
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A0A0B]/90 border border-white/10 text-white font-mono font-bold text-sm">
                   <Star className="w-4 h-4 fill-[#FF5C00] text-[#FF5C00]" />
                   <span>{dish.rating}</span>
                   <span className="text-stone-400 text-xs font-normal">({dish.reviewsCount})</span>

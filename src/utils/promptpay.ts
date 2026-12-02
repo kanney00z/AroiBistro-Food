@@ -139,8 +139,11 @@ export function generatePromptPayPayload(target: string, amount?: number): strin
   return `${toCalculate}${checksum}`;
 }
 
+const promptPayQrCache = new Map<string, string>();
+const MAX_PP_CACHE = 60;
+
 /**
- * Generates a PNG Data URL for a scannable PromptPay QR Code.
+ * Generates a PNG Data URL for a scannable PromptPay QR Code (cached in memory).
  */
 export async function generatePromptPayQrDataUrl(
   target: string,
@@ -156,6 +159,10 @@ export async function generatePromptPayQrDataUrl(
     lightColor = '#ffffff',
   } = options;
 
+  const cacheKey = `${payload}|${width}|${margin}|${darkColor}|${lightColor}`;
+  const cached = promptPayQrCache.get(cacheKey);
+  if (cached) return cached;
+
   try {
     const dataUrl = await QRCode.toDataURL(payload, {
       width,
@@ -166,6 +173,11 @@ export async function generatePromptPayQrDataUrl(
       },
       errorCorrectionLevel: 'M',
     });
+    if (promptPayQrCache.size >= MAX_PP_CACHE) {
+      const firstKey = promptPayQrCache.keys().next().value;
+      if (firstKey !== undefined) promptPayQrCache.delete(firstKey);
+    }
+    promptPayQrCache.set(cacheKey, dataUrl);
     return dataUrl;
   } catch (err) {
     console.error('Failed to generate PromptPay QR:', err);

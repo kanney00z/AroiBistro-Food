@@ -23,6 +23,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { useRestaurant } from '../../context/RestaurantContext';
+import { getOptimizedImageUrl } from '../../utils/imageOptimizer';
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -405,11 +406,10 @@ export const CartDrawer: React.FC = () => {
                       <motion.div
                         key={cartItem.id}
                         id={`cart-item-${cartItem.id}`}
-                        layout
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9 }}
-                        className={`p-3.5 rounded-2xl border flex flex-col gap-2.5 group transition-all ${
+                        className={`p-3.5 rounded-2xl border flex flex-col gap-2.5 group transition-colors ${
                           isCustom
                             ? 'bg-[#181512] border-[#FF5C00]/30 shadow-md shadow-[#FF5C00]/5'
                             : 'bg-[#161618] border-white/10'
@@ -419,10 +419,12 @@ export const CartDrawer: React.FC = () => {
                           {/* Image Thumbnail */}
                           <div className="relative shrink-0">
                             <img
-                              src={cartItem.menuItem.image}
+                              src={getOptimizedImageUrl(cartItem.menuItem.image, 160, 75)}
                               alt={cartItem.menuItem.name}
                               className="w-16 h-16 rounded-xl object-cover bg-[#0A0A0B] border border-white/10"
                               referrerPolicy="no-referrer"
+                              loading="lazy"
+                              decoding="async"
                             />
                             {isCustom && (
                               <div className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-[#FF5C00] text-white flex items-center justify-center text-[10px] shadow-md">
