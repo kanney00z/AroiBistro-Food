@@ -150,6 +150,8 @@ CREATE TABLE IF NOT EXISTS public.categories (
   name TEXT NOT NULL,
   name_en TEXT,
   icon TEXT,
+  icon_name TEXT DEFAULT 'Utensils',
+  description TEXT,
   display_order INT DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
@@ -167,7 +169,7 @@ CREATE TABLE IF NOT EXISTS public.menu_items (
   image TEXT,
   available BOOLEAN DEFAULT true,
   is_chef_special BOOLEAN DEFAULT false,
-  is_spicy BOOLEAN DEFAULT false,
+  is_spicy INT DEFAULT 0,
   is_vegetarian BOOLEAN DEFAULT false,
   spicy_level INT DEFAULT 0,
   calories INT,
@@ -175,6 +177,7 @@ CREATE TABLE IF NOT EXISTS public.menu_items (
   rating NUMERIC DEFAULT 4.8,
   reviews_count INT DEFAULT 0,
   options JSONB DEFAULT '[]'::jsonb,
+  option_groups JSONB DEFAULT '[]'::jsonb,
   ingredients JSONB DEFAULT '[]'::jsonb,
   stock_count INT,
   created_at TIMESTAMPTZ DEFAULT now(),
@@ -212,9 +215,9 @@ CREATE TABLE IF NOT EXISTS public.orders (
 CREATE TABLE IF NOT EXISTS public.tables (
   id TEXT PRIMARY KEY,
   number TEXT NOT NULL,
-  name TEXT NOT NULL,
+  name TEXT DEFAULT '',
   capacity INT NOT NULL DEFAULT 4,
-  zone TEXT NOT NULL DEFAULT 'indoor',
+  zone TEXT NOT NULL DEFAULT 'Main Hall',
   status TEXT NOT NULL DEFAULT 'available',
   current_order_id TEXT,
   guest_count INT DEFAULT 0,
@@ -226,14 +229,16 @@ CREATE TABLE IF NOT EXISTS public.tables (
 -- 5. Create Promos Table
 CREATE TABLE IF NOT EXISTS public.promos (
   code TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
+  title TEXT DEFAULT '',
+  description TEXT,
   discount_type TEXT NOT NULL DEFAULT 'percentage',
   value NUMERIC NOT NULL,
   min_order NUMERIC NOT NULL DEFAULT 0,
   max_discount NUMERIC,
   active BOOLEAN DEFAULT true,
   expiry_date TEXT,
-  created_at TIMESTAMPTZ DEFAULT now()
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- 6. Create Restaurant Settings Table
@@ -250,6 +255,13 @@ CREATE TABLE IF NOT EXISTS public.store_events (
   payload JSONB NOT NULL,
   created_at TIMESTAMPTZ DEFAULT now()
 );
+
+-- Performance Indexes for fast queries without full-table scans
+CREATE INDEX IF NOT EXISTS idx_orders_created_at ON public.orders (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON public.orders (order_status);
+CREATE INDEX IF NOT EXISTS idx_menu_items_category ON public.menu_items (category);
+CREATE INDEX IF NOT EXISTS idx_tables_number ON public.tables (number);
+CREATE INDEX IF NOT EXISTS idx_categories_order ON public.categories (display_order ASC);
 
 -- 8. Enable Row Level Security (RLS) & Allow Anonymous Read/Write for Restaurant App
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
@@ -376,7 +388,14 @@ export function dbRowToMenuItem(row: any): MenuItem {
     prepTimeMinutes: Number(row.prep_time_minutes) || 15,
     rating: Number(row.rating) || 4.8,
     reviewsCount: Number(row.reviews_count) || 0,
-    optionGroups: typeof row.option_groups === 'string' ? JSON.parse(row.option_groups) : (row.option_groups || []),
+    optionGroups:
+      typeof row.option_groups === 'string'
+        ? JSON.parse(row.option_groups)
+        : Array.isArray(row.option_groups)
+        ? row.option_groups
+        : typeof row.options === 'string'
+        ? JSON.parse(row.options)
+        : (row.options || []),
   };
 }
 
@@ -421,6 +440,7 @@ export function tableToDbRow(table: Table): any {
   return {
     id: table.id,
     number: table.number,
+    name: table.number,
     capacity: table.capacity,
     zone: table.zone,
     status: table.status,

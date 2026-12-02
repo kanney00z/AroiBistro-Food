@@ -627,7 +627,9 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         if (fullState.promos) setPromos(fullState.promos);
         if (fullState.orders) setOrders(fullState.orders);
         if (fullState.settings) setSettings(fullState.settings);
-        showToast('ซิงค์ข้อมูลสมบูรณ์จากเครื่องแม่ข่ายเรียบร้อย 🔄', 'success');
+        if (!fullState.isBackground) {
+          showToast('ซิงค์ข้อมูลสมบูรณ์จากเครื่องแม่ข่ายเรียบร้อย 🔄', 'success');
+        }
       },
     });
 
@@ -635,35 +637,55 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     realtimeManager.initRealtime();
   }, [showToast]);
 
-  // Persist to localStorage safely
+  // Debounced localStorage persistence to keep UI interactions 60fps
   useEffect(() => {
-    safeLocalStorageSet(`${LOCAL_STORAGE_PREFIX}categories`, JSON.stringify(categories));
+    const t = setTimeout(() => {
+      safeLocalStorageSet(`${LOCAL_STORAGE_PREFIX}categories`, JSON.stringify(categories));
+    }, 250);
+    return () => clearTimeout(t);
   }, [categories]);
 
   useEffect(() => {
-    safeSaveMenuToStorage(`${LOCAL_STORAGE_PREFIX}menu`, menuItems);
+    const t = setTimeout(() => {
+      safeSaveMenuToStorage(`${LOCAL_STORAGE_PREFIX}menu`, menuItems);
+    }, 250);
+    return () => clearTimeout(t);
   }, [menuItems]);
 
   useEffect(() => {
-    safeSaveOrdersToStorage(`${LOCAL_STORAGE_PREFIX}orders`, orders);
+    const t = setTimeout(() => {
+      safeSaveOrdersToStorage(`${LOCAL_STORAGE_PREFIX}orders`, orders);
+    }, 200);
+    return () => clearTimeout(t);
   }, [orders]);
 
   useEffect(() => {
-    safeLocalStorageSet(`${LOCAL_STORAGE_PREFIX}tables`, JSON.stringify(tables));
+    const t = setTimeout(() => {
+      safeLocalStorageSet(`${LOCAL_STORAGE_PREFIX}tables`, JSON.stringify(tables));
+    }, 250);
+    return () => clearTimeout(t);
   }, [tables]);
 
   useEffect(() => {
-    safeLocalStorageSet(`${LOCAL_STORAGE_PREFIX}promos`, JSON.stringify(promos));
+    const t = setTimeout(() => {
+      safeLocalStorageSet(`${LOCAL_STORAGE_PREFIX}promos`, JSON.stringify(promos));
+    }, 250);
+    return () => clearTimeout(t);
   }, [promos]);
 
   useEffect(() => {
-    safeLocalStorageSet(`${LOCAL_STORAGE_PREFIX}settings`, JSON.stringify(settings));
+    const t = setTimeout(() => {
+      safeLocalStorageSet(`${LOCAL_STORAGE_PREFIX}settings`, JSON.stringify(settings));
+    }, 300);
+    return () => clearTimeout(t);
   }, [settings]);
 
   useEffect(() => {
-    if (deliveryLocation) {
+    if (!deliveryLocation) return;
+    const t = setTimeout(() => {
       safeLocalStorageSet(`${LOCAL_STORAGE_PREFIX}deliveryLocation`, JSON.stringify(deliveryLocation));
-    }
+    }, 250);
+    return () => clearTimeout(t);
   }, [deliveryLocation]);
 
   // Keep activeCustomerOrder updated from orders and synced to localStorage
